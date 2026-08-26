@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-
+import { CardPlacer } from './CardPlacer';
 import './App.css'
 
 interface Product{
@@ -11,20 +11,18 @@ interface Product{
 function App(){
 
   const [produtos, setProdutos] = useState<Product[]>([]);
-  const [carregando, setCarregados] = useState<boolean>(true);
+  const [carregando, setCarregando] = useState<boolean>(true);
 
-  const searchProducts = async () =>{
+  const searchProducts = async () => {
     try {
-
       const resposta = await fetch("https://fakestoreapi.com/products");
+      if (!resposta.ok) throw new Error("Falha na resposta");
       const dados = await resposta.json();
       setProdutos(dados);
-
     } catch (error) {
       console.error("Fail to search:", error);
-    }
-    finally{
-      setCarregados(false);
+    } finally {
+      setCarregando(false);
     }
   };
 
@@ -35,17 +33,14 @@ function App(){
       <h1>Catálogo Mercado</h1>
       {
         carregando ? (
-          <p>Carregando produtos...</p>
+          <p className="carregando">Carregando produtos...</p>
         ) : (
           <div className="lista-produtos">
-            {
-              produtos.map((produtos) => (
-                <div key = {produtos.id} className="card-produto">
-                  <h3>{produtos.title}</h3>
-                  <p>R${produtos.price}</p>
-                </div>
-              ))
-            }
+           {produtos.map((produto) => (
+            <CardPlacer key={produto.id} nome={produto.title} preco={produto.price} />
+              )
+             )
+           }
           </div>
         )
       }
